@@ -1,0 +1,38 @@
+name: Build E-Raport MDT Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v4
+      - name: Siapkan Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Pasang dependensi
+        run: npm install
+      - name: Periksa sintaks
+        run: |
+          node --check app.js
+          node --check main.js
+          node --check preload.js
+      - name: Build aplikasi Windows
+        run: npm run build:win
+      - name: Buat ZIP aplikasi
+        shell: pwsh
+        run: Compress-Archive -Path 'dist/ERaportMDT-win32-x64' -DestinationPath 'E-Raport-MDT-Windows-x64.zip' -Force
+      - name: Unggah hasil build
+        uses: actions/upload-artifact@v4
+        with:
+          name: E-Raport-MDT-Windows-x64
+          path: E-Raport-MDT-Windows-x64.zip
+          if-no-files-found: error
